@@ -1,0 +1,33 @@
+{
+	"name": "lamah-co/monorepo-installer",
+	"description": "Composer plugin to selectively install packages from a remote monorepo.",
+	"type": "composer-plugin",
+	"license": "MIT",
+	"authors": [
+		{
+			"name": "lamah-co",
+			"email": "info@lamah.co"
+		}
+	],
+	"require": {
+		"composer-plugin-api": "^2.0",
+		"php": ">=7.4"
+	},
+	"autoload": {
+		"psr-4": {
+			"LamahCo\\MonorepoInstaller\\": "src/"
+		}
+	},
+	"extra": {
+		"class": "LamahCo\\MonorepoInstaller\\MonorepoInstallerPlugin",
+		"monorepo-installer": {
+			"cache-dir": "~/.cache/monorepo-installer",
+			"use-symlinks": true,
+			"monorepo-url": "git@github.com:lamah-co/wp-plugins.git",
+			"monorepo-path": "wp-plugins/plugins"
+		}
+	},
+	"scripts": {},
+	"minimum-stability": "dev",
+	"prefer-stable": true
+}

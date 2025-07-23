@@ -1,0 +1,29 @@
+{
+	"name": "monorepo-installer",
+	"version": "0.1.0",
+	"description": "Composer plugin to selectively install packages from a remote monorepo.",
+	"main": "index.js",
+	"scripts": {
+		"lint": "echo 'No JS code to lint yet'",
+		"commitlint": "commitlint --edit $GIT_PARAMS",
+		"release": "release-please release-pr --token=${GITHUB_TOKEN:-}",
+		"release:github": "release-please github-release --token=${GITHUB_TOKEN:-}",
+		"prepare": "husky install"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/lamah-co/monorepo-installer.git"
+	},
+	"author": "lamah-co",
+	"license": "MIT",
+	"devDependencies": {
+		"@commitlint/cli": "^19.3.0",
+		"@commitlint/config-conventional": "^19.3.0",
+		"husky": "^8.0.0",
+		"release-please": "^17.0.0"
+	},
+	"release-please": {
+		"release-type": "php",
+		"package-name": "lamah-co/monorepo-installer"
+	}
+}
