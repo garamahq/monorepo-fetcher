@@ -1,6 +1,6 @@
 <?php
 
-namespace LamahCo\MonorepoInstaller;
+namespace MonorepoFetcher;
 
 use Composer\Composer;
 use Composer\EventDispatcher\EventSubscriberInterface;
@@ -49,8 +49,15 @@ class MonorepoInstallerPlugin implements PluginInterface, EventSubscriberInterfa
         $config = $installer->getConfig();
         $plugins = $installer->getMonorepoRequireList();
 
+        $themes = [];
+        $extra = $this->composer->getPackage()->getExtra();
+        if (isset($extra['monorepo-theme-require']) && is_array($extra['monorepo-theme-require'])) {
+            $themes = $extra['monorepo-theme-require'];
+        }
+
         $this->io->write('<comment>Config:</comment> ' . json_encode($config));
         $this->io->write('<comment>monorepo-require:</comment> ' . json_encode($plugins));
+        $this->io->write('<comment>monorepo-theme-require:</comment> ' . json_encode($themes));
 
         try {
             $installer->ensureMonorepoCloned();
@@ -67,14 +74,21 @@ class MonorepoInstallerPlugin implements PluginInterface, EventSubscriberInterfa
                 $errors[] = $e->getMessage();
             }
         }
+        foreach ($themes as $theme) {
+            try {
+                $installer->installTheme($theme);
+            } catch (\Exception $e) {
+                $errors[] = $e->getMessage();
+            }
+        }
 
         if (!empty($errors)) {
-            $this->io->writeError('<error>MonorepoInstallerPlugin: Some plugins could not be installed:</error>');
+            $this->io->writeError('<error>MonorepoInstallerPlugin: Some plugins or themes could not be installed:</error>');
             foreach ($errors as $err) {
                 $this->io->writeError('<error>- ' . $err . '</error>');
             }
         } else {
-            $this->io->write('<info>MonorepoInstallerPlugin: All requested plugins installed successfully.</info>');
+            $this->io->write('<info>MonorepoInstallerPlugin: All requested plugins and themes installed successfully.</info>');
         }
     }
 }

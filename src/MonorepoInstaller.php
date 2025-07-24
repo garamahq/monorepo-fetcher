@@ -1,6 +1,6 @@
 <?php
 
-namespace LamahCo\MonorepoInstaller;
+namespace MonorepoFetcher;
 
 use Composer\Composer;
 use Composer\IO\IOInterface;
@@ -25,8 +25,9 @@ class MonorepoInstaller
         $default = [
             'cache-dir' => getenv('HOME') . '/.cache/monorepo-installer',
             'use-symlinks' => true,
-            'monorepo-url' => 'git@github.com:lamah-co/wp-plugins.git',
+            'monorepo-url' => 'git@github.com:your-org/wp-monorepo.git',
             'monorepo-path' => 'wp-plugins/plugins',
+            'monorepo-theme-path' => 'wp-themes/themes',
         ];
         if (isset($extra['monorepo-installer'])) {
             return array_merge($default, $extra['monorepo-installer']);
@@ -119,18 +120,33 @@ class MonorepoInstaller
 
     public function installPlugin($pluginName)
     {
+        $this->installPackage(
+            $pluginName,
+            $this->config['monorepo-path'],
+            isset($this->config['target-dir']) ? $this->config['target-dir'] : 'web/app/plugins'
+        );
+    }
+
+    public function installTheme($themeName)
+    {
+        $this->installPackage(
+            $themeName,
+            $this->config['monorepo-theme-path'],
+            isset($this->config['theme-target-dir']) ? $this->config['theme-target-dir'] : 'web/app/themes'
+        );
+    }
+
+    private function installPackage($name, $monorepoPath, $targetBase)
+    {
         $cacheDir = $this->config['cache-dir'];
-        $monorepoPath = $this->config['monorepo-path'];
         $useSymlinks = $this->config['use-symlinks'];
-        $targetBase = isset($this->config['target-dir']) ? $this->config['target-dir'] : 'web/app/plugins';
+        $packageDir = $cacheDir . '/' . $monorepoPath . '/' . $name;
 
-        $pluginDir = $cacheDir . '/' . $monorepoPath . '/' . $pluginName;
-
-        if (!is_dir($pluginDir)) {
-            throw new \RuntimeException("Plugin '$pluginName' not found in monorepo at $pluginDir");
+        if (!is_dir($packageDir)) {
+            throw new \RuntimeException("Package '$name' not found in monorepo at $packageDir");
         }
 
-        $targetDir = $targetBase . '/' . $pluginName;
+        $targetDir = $targetBase . '/' . $name;
 
         // Ensure target parent directory exists
         if (!is_dir(dirname($targetDir))) {
@@ -143,13 +159,13 @@ class MonorepoInstaller
         }
 
         if ($useSymlinks && $this->canSymlink()) {
-            $this->io->write("<info>Symlinking $pluginDir to $targetDir</info>");
-            if (!symlink($pluginDir, $targetDir)) {
-                throw new \RuntimeException("Failed to symlink $pluginDir to $targetDir");
+            $this->io->write("<info>Symlinking $packageDir to $targetDir</info>");
+            if (!symlink($packageDir, $targetDir)) {
+                throw new \RuntimeException("Failed to symlink $packageDir to $targetDir");
             }
         } else {
-            $this->io->write("<info>Copying $pluginDir to $targetDir</info>");
-            $this->copyRecursive($pluginDir, $targetDir);
+            $this->io->write("<info>Copying $packageDir to $targetDir</info>");
+            $this->copyRecursive($packageDir, $targetDir);
         }
     }
 

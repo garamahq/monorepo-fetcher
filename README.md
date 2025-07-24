@@ -1,13 +1,14 @@
-# Monorepo Installer Composer Plugin
+# Composer Monorepo Fetcher
 
-A Composer plugin to selectively install only the needed packages from a remote
-monorepo, designed for Bedrock-based WordPress projects using plugins from a
-shared repository (e.g. `wp-plugins/plugins`).
+A Composer plugin to selectively install only the needed plugins and themes from
+a remote monorepo, designed for Bedrock-based WordPress projects using plugins
+and themes from a shared repository (e.g. `wp-plugins/plugins` and
+`wp-themes/themes`).
 
 ## Features
 
-- Install only the plugins/packages you require from a monorepo.
-- Supports symlinking (or copying) plugin folders into your project.
+- Install only the plugins and themes you require from a monorepo.
+- Supports symlinking (or copying) plugin and theme folders into your project.
 - Caches the monorepo locally for fast repeated installs.
 - Integrates with Composer's autoloading and dependency resolution.
 - CLI commands for cache refresh and prune (planned).
@@ -22,7 +23,7 @@ In your project's `composer.json`:
 "repositories": [
   {
     "type": "vcs",
-    "url": "https://github.com/lamah-co/composer-monorepo-installer"
+    "url": "https://github.com/your-org/composer-monorepo-fetcher"
   }
 ]
 ```
@@ -30,7 +31,7 @@ In your project's `composer.json`:
 ### 2. Require the plugin
 
 ```bash
-composer require lamah-co/monorepo-installer
+composer require monorepo-fetcher/composer-monorepo-fetcher
 ```
 
 ### 3. Configure GitHub token
@@ -59,9 +60,11 @@ Add a `monorepo-installer` section and a `monorepo-require` array to your root
   "monorepo-installer": {
     "cache-dir": "/home/nadbad/.cache/monorepo-installer",
     "use-symlinks": false,
-    "monorepo-url": "git@github.com:lamah-co/wp-plugins.git",
-    "monorepo-path": "plugins",
-    "target-dir": "web/app/plugins"
+    "monorepo-url": "git@github.com:your-org/wp-monorepo.git",
+    "monorepo-path": "wp-plugins/plugins",
+    "target-dir": "web/app/plugins",
+    "monorepo-theme-path": "wp-themes/themes",
+    "theme-target-dir": "web/app/themes"
   },
   "monorepo-require": [
     "bulk-image-importer",
@@ -87,10 +90,15 @@ Add a `monorepo-installer` section and a `monorepo-require` array to your root
   is safer and avoids permission or path issues.**
 - `monorepo-url`: Git URL of your monorepo.
 - `monorepo-path`: Path inside the monorepo where plugins are found.  
-  **If your monorepo root contains a `plugins/` folder, set this to
-  `"plugins"`.**
+  **If your monorepo root contains a `wp-plugins/plugins/` folder, set this to
+  `"wp-plugins/plugins"`.**
 - `target-dir`: Where to copy/symlink plugins in your project (default:
   `web/app/plugins`).
+- `monorepo-theme-path`: Path inside the monorepo where themes are found.  
+  **If your monorepo root contains a `wp-themes/themes/` folder, set this to
+  `"wp-themes/themes"`.**
+- `theme-target-dir`: Where to copy/symlink themes in your project (default:
+  `web/app/themes`).
 - `monorepo-require`: List of plugin folder names to fetch from the monorepo.
 
 ## SSH Deploy Key Setup
@@ -137,6 +145,10 @@ dedicated SSH deploy key stored in Bitwarden (wd@lamah.com).
        "bulk-image-importer",
        "media-sync",
        "code-snippets"
+     ],
+     "monorepo-theme-require": [
+       "custom-theme",
+       "another-theme"
      ]
    }
    ```
@@ -152,10 +164,10 @@ dedicated SSH deploy key stored in Bitwarden (wd@lamah.com).
    The plugin will:
 
    - Clone or update the monorepo in your cache directory.
-   - Symlink/copy only the listed plugin folders into your configured target
-     directory (e.g. `web/app/plugins/`).
+   - Symlink/copy only the listed plugin and theme folders into your configured
+     target directories (e.g. `web/app/plugins/`, `web/app/themes/`).
    - No Composer dependency management or autoloading is performed for these
-     plugins.
+     plugins or themes.
 
 ## CLI Commands
 
@@ -183,9 +195,9 @@ dedicated SSH deploy key stored in Bitwarden (wd@lamah.com).
 **Q: Can I use this with any Composer project?**  
 A: Yes, but it’s optimized for Bedrock and similar WordPress setups.
 
-**Q: How do I add a new plugin to the monorepo?**  
-A: Add it as a subfolder under `wp-plugins/plugins/` with its own
-`composer.json`.
+**Q: How do I add a new plugin or theme to the monorepo?**  
+A: Add it as a subfolder under `wp-plugins/plugins/` (for plugins) or
+`wp-themes/themes/` (for themes), each with its own `composer.json`.
 
 ---
 
