@@ -1,5 +1,5 @@
 {
-	"name": "monorepo-fetcher/composer-monorepo-fetcher",
+	"name": "satusdev/monorepo-fetcher",
 	"description": "Composer plugin to selectively install plugins and themes from a remote monorepo.",
 	"type": "composer-plugin",
 	"license": "MIT",
