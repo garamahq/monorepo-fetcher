@@ -1,6 +1,6 @@
 <?php
 
-namespace MonorepoFetcher;
+namespace Satusdev\MonorepoFetcher;
 
 use Composer\Composer;
 use Composer\IO\IOInterface;

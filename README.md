@@ -5,6 +5,9 @@ a remote monorepo, designed for Bedrock-based WordPress projects using plugins
 and themes from a shared repository (e.g. `wp-plugins/plugins` and
 `wp-themes/themes`).
 
+**Repository:** https://github.com/satusdev/monorepo-fetcher  
+**Composer package:** `satusdev/monorepo-fetcher`
+
 ## Features
 
 - Install only the plugins and themes you require from a monorepo.
@@ -23,7 +26,7 @@ In your project's `composer.json`:
 "repositories": [
   {
     "type": "vcs",
-    "url": "https://github.com/your-org/composer-monorepo-fetcher"
+    "url": "https://github.com/satusdev/monorepo-fetcher"
   }
 ]
 ```
@@ -31,7 +34,7 @@ In your project's `composer.json`:
 ### 2. Require the plugin
 
 ```bash
-composer require monorepo-fetcher/composer-monorepo-fetcher
+composer require satusdev/monorepo-fetcher:dev-main
 ```
 
 ### 3. Configure GitHub token

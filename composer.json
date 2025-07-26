@@ -5,8 +5,7 @@
 	"license": "MIT",
 	"authors": [
 		{
-			"name": "Monorepo Fetcher",
-			"email": "opensource@example.com"
+			"name": "satusdev"
 		}
 	],
 	"require": {
@@ -15,11 +14,11 @@
 	},
 	"autoload": {
 		"psr-4": {
-			"MonorepoFetcher\\": "src/"
+			"Satusdev\\MonorepoFetcher\\": "src/"
 		}
 	},
 	"extra": {
-		"class": "MonorepoFetcher\\MonorepoInstallerPlugin",
+		"class": "Satusdev\\MonorepoFetcher\\MonorepoInstallerPlugin",
 		"monorepo-installer": {
 			"cache-dir": "~/.cache/monorepo-installer",
 			"use-symlinks": true,
