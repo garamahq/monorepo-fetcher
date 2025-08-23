@@ -6,8 +6,6 @@ use Composer\Composer;
 use Composer\EventDispatcher\EventSubscriberInterface;
 use Composer\IO\IOInterface;
 use Composer\Plugin\PluginInterface;
-use Composer\Plugin\Capable;
-use Composer\Plugin\PreCommandRunEvent;
 
 class MonorepoInstallerPlugin implements PluginInterface, EventSubscriberInterface
 {
@@ -43,52 +41,34 @@ class MonorepoInstallerPlugin implements PluginInterface, EventSubscriberInterfa
 
     public function onPostInstallOrUpdate()
     {
-        $this->io->write('<info>MonorepoInstallerPlugin: Installing plugins from monorepo-require...</info>');
+        $this->io->write('<info>MonorepoInstallerPlugin: Installing items from all configured monorepo sources...</info>');
 
         $installer = new MonorepoInstaller($this->composer, $this->io);
-        $config = $installer->getConfig();
-        $plugins = $installer->getMonorepoRequireList();
 
-        $themes = [];
-        $extra = $this->composer->getPackage()->getExtra();
-        if (isset($extra['monorepo-theme-require']) && is_array($extra['monorepo-theme-require'])) {
-            $themes = $extra['monorepo-theme-require'];
-        }
+        $sources = $installer->getSources();
+        $this->io->write('<comment>Configured sources:</comment> ' . json_encode($sources, JSON_PRETTY_PRINT));
 
-        $this->io->write('<comment>Config:</comment> ' . json_encode($config));
-        $this->io->write('<comment>monorepo-require:</comment> ' . json_encode($plugins));
-        $this->io->write('<comment>monorepo-theme-require:</comment> ' . json_encode($themes));
-
+        $errors = [];
         try {
-            $installer->ensureMonorepoCloned();
+            $installer->ensureAllReposCloned();
         } catch (\Exception $e) {
             $this->io->writeError('<error>MonorepoInstallerPlugin: ' . $e->getMessage() . '</error>');
             return;
         }
 
-        $errors = [];
-        foreach ($plugins as $plugin) {
-            try {
-                $installer->installPlugin($plugin);
-            } catch (\Exception $e) {
-                $errors[] = $e->getMessage();
-            }
-        }
-        foreach ($themes as $theme) {
-            try {
-                $installer->installTheme($theme);
-            } catch (\Exception $e) {
-                $errors[] = $e->getMessage();
-            }
+        try {
+            $installer->installAll();
+        } catch (\Exception $e) {
+            $errors[] = $e->getMessage();
         }
 
         if (!empty($errors)) {
-            $this->io->writeError('<error>MonorepoInstallerPlugin: Some plugins or themes could not be installed:</error>');
+            $this->io->writeError('<error>MonorepoInstallerPlugin: Some items could not be installed:</error>');
             foreach ($errors as $err) {
                 $this->io->writeError('<error>- ' . $err . '</error>');
             }
         } else {
-            $this->io->write('<info>MonorepoInstallerPlugin: All requested plugins and themes installed successfully.</info>');
+            $this->io->write('<info>MonorepoInstallerPlugin: All requested items installed successfully.</info>');
         }
     }
 }

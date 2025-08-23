@@ -1,216 +1,195 @@
-# Composer Monorepo Fetcher
+<div align="center">
+  <h1>Composer Monorepo Fetcher 🚀</h1>
+  <p>A Composer plugin to selectively install only the plugins and themes you need from a remote monorepo, designed for Bedrock-based WordPress projects.</p>
+  <img src="https://img.icons8.com/color/96/wordpress.png" alt="WordPress Logo"/>
+</div>
 
-A Composer plugin to selectively install only the needed plugins and themes from
-a remote monorepo, designed for Bedrock-based WordPress projects using plugins
-and themes from a shared repository (e.g. `wp-plugins/plugins` and
-`wp-themes/themes`).
+<div align="center">
 
-**Repository:** https://github.com/satusdev/monorepo-fetcher  
-**Composer package:** `satusdev/monorepo-fetcher`
+[![Build Status](https://img.shields.io/github/actions/workflow/status/satusdev/monorepo-fetcher/ci.yml?branch=main)](https://github.com/satusdev/monorepo-fetcher/actions)
+[![License](https://img.shields.io/github/license/satusdev/monorepo-fetcher.svg)](https://opensource.org/licenses/MIT)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-%23FE5196?logo=conventionalcommits&logoColor=white)](https://conventionalcommits.org)
+[![Release Please](https://img.shields.io/badge/release-please-blue.svg)](https://github.com/googleapis/release-please)
 
-## Features
+</div>
 
-- Install only the plugins and themes you require from a monorepo.
-- Supports symlinking (or copying) plugin and theme folders into your project.
-- Caches the monorepo locally for fast repeated installs.
-- Integrates with Composer's autoloading and dependency resolution.
-- CLI commands for cache refresh and prune (planned).
+## Overview ⏩️
 
-## Installation
+Composer Monorepo Fetcher helps you install only the plugins and themes you need
+from a shared monorepo, with caching, symlinking/copying, and easy configuration
+for Bedrock-based WordPress projects.
 
-### 1. Add this repository as a Composer VCS repository
+## Table of Contents 📄
 
-In your project's `composer.json`:
+- [Overview ⏩️](#overview-️)
+- [Features ✨](#features-)
+- [Installation 🛠️](#installation-️)
+- [Configuration ⚙️](#configuration-️)
+- [SSH Deploy Key Setup 🔑](#ssh-deploy-key-setup-)
+- [Usage 🚦](#usage-)
+- [CLI Commands 🖥️](#cli-commands-)
+- [Troubleshooting 🐞](#troubleshooting-)
+- [Development 🧑‍💻](#development-)
+- [Contributing 🤝](#contributing-)
+- [Contributors ✨](#contributors-)
+- [Future Enhancements 🔮](#future-enhancements-)
+- [Getting Help 🆘](#getting-help-)
+- [License 📜](#license-)
 
-```json
-"repositories": [
-  {
-    "type": "vcs",
-    "url": "https://github.com/satusdev/monorepo-fetcher"
-  }
-]
-```
+## Features ✨
 
-### 2. Require the plugin
+- **Selective install:** Only the plugins/themes you require.
+- **Symlinking or copying:** Choose your preferred method.
+- **Local cache:** Fast repeated installs.
+- **Composer integration:** Autoloading and dependency resolution.
+- **Planned CLI commands:** Refresh and prune cache.
 
-```bash
-composer require satusdev/monorepo-fetcher:dev-main
-```
+## Installation 🛠️
 
-### 3. Configure GitHub token
+1. **Add repository to `composer.json`:**
+   ```json
+   "repositories": [
+     {
+       "type": "vcs",
+       "url": "https://github.com/satusdev/monorepo-fetcher"
+     }
+   ]
+   ```
+2. **Require the plugin:**
+   ```bash
+   composer require satusdev/monorepo-fetcher:dev-main
+   ```
+3. **Configure GitHub token (for private repo):**
+   ```json
+   {
+   	"github-oauth": {
+   		"github.com": "YOUR_TOKEN_HERE"
+   	}
+   }
+   ```
+   > **Note:** Composer fetches directly from GitHub, no need for Packagist.
 
-This repository is private, create a GitHub personal access token with access to
-this repo and add it to your Composer auth config (e.g. `auth.json`):
+## Configuration ⚙️
 
-```json
-{
-	"github-oauth": {
-		"github.com": "YOUR_TOKEN_HERE"
-	}
-}
-```
-
-> **Note:** You do not need to publish this plugin to Packagist. Composer will
-> fetch it directly from GitHub.
-
-## Configuration
-
-Add a `monorepo-installer` section and a `monorepo-require` array to your root
-`composer.json`:
+Add to your root `composer.json`:
 
 ```json
 "extra": {
-  "monorepo-installer": {
-    "cache-dir": "/home/nadbad/.cache/monorepo-installer",
-    "use-symlinks": false,
-    "monorepo-url": "git@github.com:your-org/wp-monorepo.git",
-    "monorepo-path": "wp-plugins/plugins",
-    "target-dir": "web/app/plugins",
-    "monorepo-theme-path": "wp-themes/themes",
-    "theme-target-dir": "web/app/themes"
-  },
-  "monorepo-require": [
-    "bulk-image-importer",
-    "media-sync",
-    "code-snippets"
+  "monorepo-sources": [
+    {
+      "type": "plugin",
+      "url": "git@github.com:your-org/wp-monorepo.git",
+      "path": "wp-plugins/plugins",
+      "target": "web/app/plugins",
+      "require": [
+        "bulk-image-importer",
+        "media-sync",
+        "code-snippets"
+      ]
+    },
+    {
+      "type": "theme",
+      "url": "git@github.com:other-org/wp-themes.git",
+      "path": "themes",
+      "target": "web/app/themes",
+      "require": [
+        "custom-theme",
+        "another-theme"
+      ]
+    },
+    {
+      "type": "script",
+      "url": "git@github.com:other-org/wp-scripts.git",
+      "path": "scripts",
+      "target": "web/app/scripts",
+      "require": [
+        "custom-script"
+      ]
+    }
   ]
 }
 ```
 
-> **Security Note:**  
-> For production or team use, do NOT use a personal access token in your
-> config.  
-> Instead, use the dedicated wp-plugins SSH deploy key stored in Bitwarden
-> (wd@lamah.com).  
-> This is more secure and scalable for multiple servers.
+## SSH Deploy Key Setup 🔑
 
-- `cache-dir`: Where to clone/cache the monorepo.  
-  **Always use the absolute path (e.g.
-  `/home/youruser/.cache/monorepo-installer`) instead of `~` to avoid path
-  expansion issues.**
-- `use-symlinks`: Use symlinks if possible, otherwise copy.  
-  **Set to `false` unless you are sure symlinks work on your platform. Copying
-  is safer and avoids permission or path issues.**
-- `monorepo-url`: Git URL of your monorepo.
-- `monorepo-path`: Path inside the monorepo where plugins are found.  
-  **If your monorepo root contains a `wp-plugins/plugins/` folder, set this to
-  `"wp-plugins/plugins"`.**
-- `target-dir`: Where to copy/symlink plugins in your project (default:
-  `web/app/plugins`).
-- `monorepo-theme-path`: Path inside the monorepo where themes are found.  
-  **If your monorepo root contains a `wp-themes/themes/` folder, set this to
-  `"wp-themes/themes"`.**
-- `theme-target-dir`: Where to copy/symlink themes in your project (default:
-  `web/app/themes`).
-- `monorepo-require`: List of plugin folder names to fetch from the monorepo.
-
-## SSH Deploy Key Setup
-
-The recommended way to access the private monorepo on all servers is to use the
-dedicated SSH deploy key stored in Bitwarden (wd@lamah.com).
-
-**Step-by-step:**
-
-1. Retrieve the private key from Bitwarden and save it to your server as
+1. Retrieve the private key from Bitwarden and save as
    `~/.ssh/id_rsa_wp_plugins`.
 2. Set permissions:
    ```bash
    chmod 600 ~/.ssh/id_rsa_wp_plugins
    ```
-3. Add to your `~/.ssh/config`:
+3. Add to `~/.ssh/config`:
    ```
    Host github.com
      IdentityFile ~/.ssh/id_rsa_wp_plugins
      IdentitiesOnly yes
    ```
 4. Test access:
-
    ```bash
    ssh -T git@github.com
    ```
-
-   You should see a success message if the key is set up correctly.
-
-5. Use the SSH URL in your composer.json config:
+5. Use SSH URL in config:
    ```
    "monorepo-url": "git@github.com:lamah-co/wp-plugins.git"
    ```
 
-> **Note:** Never commit private keys to your repository. Only store them
-> securely (e.g. Bitwarden).
+## Usage 🚦
 
-1. **List plugins to fetch from the monorepo** in the `monorepo-require` array
-   in your `composer.json`:
-
-   ```json
-   "extra": {
-     "monorepo-require": [
-       "bulk-image-importer",
-       "media-sync",
-       "code-snippets"
-     ],
-     "monorepo-theme-require": [
-       "custom-theme",
-       "another-theme"
-     ]
-   }
-   ```
-
-2. **Run Composer install/update**:
-
+1. List plugins/themes in `monorepo-require` and `monorepo-theme-require`.
+2. Run Composer:
    ```bash
    composer install
    # or
    composer update
    ```
+   - Monorepo is cloned/updated in cache.
+   - Only listed plugins/themes are symlinked/copied to target directories.
 
-   The plugin will:
+## CLI Commands 🖥️
 
-   - Clone or update the monorepo in your cache directory.
-   - Symlink/copy only the listed plugin and theme folders into your configured
-     target directories (e.g. `web/app/plugins/`, `web/app/themes/`).
-   - No Composer dependency management or autoloading is performed for these
-     plugins or themes.
-
-## CLI Commands
-
-(Planned for future releases)
+_(Planned for future releases)_
 
 - `composer monorepo:refresh` — Force update the monorepo cache.
 - `composer monorepo:prune` — Remove unused packages from the cache.
 
-## Troubleshooting
+## Troubleshooting 🐞
 
-- **Missing plugin error:** If a required plugin is not found, you’ll get a
-  clear error listing the missing package and the search path.
-- **Symlink issues:** If symlinks are not supported on your platform, the plugin
-  will fall back to copying.
-- **Cache issues:** Delete the cache directory (`~/.cache/monorepo-installer`)
-  to force a fresh clone.
+- **Missing plugin error:** Clear error with missing package and search path.
+- **Symlink issues:** Falls back to copying if unsupported.
+- **Cache issues:** Delete cache dir to force fresh clone.
 
-## Development
+## Development 🧑‍💻
 
 - Conventional commits enforced via commitlint and husky.
 - Automated releases via release-please.
 
-## FAQ
+## Contributing 🤝
 
-**Q: Can I use this with any Composer project?**  
-A: Yes, but it’s optimized for Bedrock and similar WordPress setups.
+Contributions welcome! Please fork, create a branch, commit with conventional
+messages, and open a pull request.
 
-**Q: How do I add a new plugin or theme to the monorepo?**  
-A: Add it as a subfolder under `wp-plugins/plugins/` (for plugins) or
-`wp-themes/themes/` (for themes), each with its own `composer.json`.
+## Contributors ✨
 
----
+<a href="https://github.com/satusdev/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=satusdev/monorepo-fetcher" />
+</a>
 
-## Future Improvements / TODO
+Made with [contrib.rocks](https://contrib.rocks).
 
-- Support for environment variables instead of hardcoding tokens.
-- Secure token management and credential helpers.
-- Option to use SSH authentication.
-- Improved error handling and logging.
-- CLI commands for refresh/prune.
-- Optional: support for plugin versioning and rollback.
+## Future Enhancements 🔮
 
-For more details, see the source code and configuration in this repository.
+- [ ] Support for environment variables.
+- [ ] Secure token management.
+- [ ] Option to use SSH authentication.
+- [ ] Improved error handling and logging.
+- [ ] CLI commands for refresh/prune.
+- [ ] Plugin versioning and rollback.
+
+## Getting Help 🆘
+
+Open an [issue](https://github.com/satusdev/monorepo-fetcher/issues) if you need
+help.
+
+## License 📜
+
+MIT License - see [LICENSE](LICENSE) for details.
