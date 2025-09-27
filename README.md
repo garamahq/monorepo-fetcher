@@ -133,6 +133,44 @@ Add to your root `composer.json`:
    "monorepo-url": "git@github.com:lamah-co/wp-plugins.git"
    ```
 
+## Secure Token Management (.env Support) 🔒
+
+If you use HTTPS URLs for private repositories, you can securely manage tokens
+using a `.env` file and [vlucas/phpdotenv](https://github.com/vlucas/phpdotenv):
+
+1. **Install Dotenv:**
+
+   ```bash
+   composer require vlucas/phpdotenv
+   ```
+
+2. **Create a `.env` file in your project root:**
+
+   ```
+   MONOREPO_FETCHER_TOKEN=your_token_here
+   ```
+
+3. **Configure your repo URL in composer.json:**
+
+   ```
+   "url": "https://github.com/your-org/wp-monorepo.git"
+   ```
+
+4. **Run Composer:**
+   ```bash
+   composer install
+   ```
+
+The token will be injected automatically for HTTPS URLs. For CI/CD, set
+`MONOREPO_FETCHER_TOKEN` in your pipeline secrets.
+
+**Troubleshooting:**
+
+- If cloning fails for HTTPS URLs, ensure your token is valid and Dotenv is
+  installed.
+- For SSH URLs, token management is not required; use SSH keys as described
+  above.
+
 ## Usage 🚦
 
 1. List plugins/themes in `monorepo-require` and `monorepo-theme-require`.

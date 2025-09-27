@@ -18,9 +18,9 @@
 		}
 	},
 	"extra": {
-		"class": "Satusdev\\MonorepoFetcher\\MonorepoInstallerPlugin",
-		"monorepo-installer": {
-			"cache-dir": "~/.cache/monorepo-installer",
+		"class": "Satusdev\\MonorepoFetcher\\MonorepoFetcherPlugin",
+		"monorepo-fetcher": {
+			"cache-dir": "~/.cache/monorepo-fetcher",
 			"use-symlinks": true,
 			"monorepo-url": "git@github.com:your-org/wp-monorepo.git",
 			"monorepo-path": "wp-plugins/plugins",
