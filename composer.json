@@ -1,6 +1,6 @@
 {
-	"name": "satusdev/monorepo-fetcher",
-	"description": "Composer plugin to selectively install plugins and themes from a remote monorepo.",
+	"name": "satusdev/repo-fetcher",
+	"description": "Composer plugin to selectively install plugins and themes from a remote repository or monorepo.",
 	"type": "composer-plugin",
 	"license": "MIT",
 	"authors": [
@@ -12,15 +12,18 @@
 		"composer-plugin-api": "^2.0",
 		"php": ">=7.4"
 	},
+	"suggest": {
+		"vlucas/phpdotenv": "Required for .env support in the plugin."
+	},
 	"autoload": {
 		"psr-4": {
-			"Satusdev\\MonorepoFetcher\\": "src/"
+			"Satusdev\\RepoFetcher\\": "src/"
 		}
 	},
 	"extra": {
-		"class": "Satusdev\\MonorepoFetcher\\MonorepoFetcherPlugin",
-		"monorepo-fetcher": {
-			"cache-dir": "~/.cache/monorepo-fetcher",
+		"class": "Satusdev\\RepoFetcher\\RepoFetcherPlugin",
+		"repo-fetcher": {
+			"cache-dir": "~/.cache/repo-fetcher",
 			"use-symlinks": true,
 			"monorepo-url": "git@github.com:your-org/wp-monorepo.git",
 			"monorepo-path": "wp-plugins/plugins",
