@@ -6,6 +6,7 @@ use Composer\Composer;
 use Composer\EventDispatcher\EventSubscriberInterface;
 use Composer\IO\IOInterface;
 use Composer\Plugin\Capable;
+use Composer\Plugin\PluginInterface;
 use Composer\Plugin\Capability\CommandProvider as CommandProviderCapability;
 use Exception;
 

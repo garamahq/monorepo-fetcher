@@ -294,6 +294,7 @@ class RepoFetcher
             }
         }
         $this->ensureAllReposCloned();
+        $this->installAll();
     }
 
     /**
@@ -320,19 +321,6 @@ class RepoFetcher
                 $this->io->write("<info>[RepoFetcher] Pruning unused cache: $dir</info>");
                 $this->removeRecursive($path);
             }
-        }
-    }
-            if ($this->verbose) {
-                $this->io->write("<info>[RepoFetcher] Symlinking $packageDir -> $targetDir</info>");
-            }
-            if (!symlink($packageDir, $targetDir)) {
-                throw new RuntimeException("Failed to symlink $packageDir to $targetDir.");
-            }
-        } else {
-            if ($this->verbose) {
-                $this->io->write("<info>[RepoFetcher] Copying $packageDir -> $targetDir</info>");
-            }
-            $this->copyRecursive($packageDir, $targetDir);
         }
     }
 
