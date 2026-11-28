@@ -6,7 +6,6 @@
 
 <div align="center">
 
-[![License](https://img.shields.io/github/license/satusdev/repo-fetcher.svg)](https://opensource.org/licenses/MIT)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-%23FE5196?logo=conventionalcommits&logoColor=white)](https://conventionalcommits.org)
 [![PHP Version](https://img.shields.io/badge/php-%3E%3D7.4-8892bf.svg)](https://php.net)
 
@@ -45,7 +44,7 @@
    "repositories": [
      {
        "type": "vcs",
-       "url": "https://github.com/satusdev/repo-fetcher"
+       "url": "https://github.com/garamahq/monorepo-fetcher"
      }
    ]
    ```
@@ -147,4 +146,4 @@ Repo Fetcher adds the following commands to Composer:
 
 ## License 📜
 
-MIT License - see [LICENSE](LICENSE) for details.
+The package declares MIT in [composer.json](composer.json).
